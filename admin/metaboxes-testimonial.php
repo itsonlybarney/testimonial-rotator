@@ -24,8 +24,13 @@ function testimonial_rotator_metabox_select()
 		<p>
 		<?php _e('Attach to Rotator: ', 'testimonial-rotator'); ?> &nbsp;
 
-		<?php foreach($rotators as $rotator) { ?>
-			<input id="testimonial_rotator_id_checkbox_<?php echo $rotator->ID ?>" type="checkbox" name="rotator_id[]" <?php echo in_array($rotator->ID, $rotator_ids) ? " CHECKED" : ""; ?> value="<?php echo $rotator->ID ?>"/> <label for="testimonial_rotator_id_checkbox_<?php echo $rotator->ID ?>"><?php echo $rotator->post_title ?></label> &nbsp; &nbsp;
+		<?php foreach($rotators as $rotator) { 
+
+			$rotator_id_safe = absint( $rotator->ID );
+			$rotator_title_safe = esc_html( $rotator_>post_title );
+			?>
+
+			<input id="testimonial_rotator_id_checkbox_<?php echo $rotator_id_safe; ?>" type="checkbox" name="rotator_id[]" <?php echo in_array($rotator->ID, $rotator_ids) ? " CHECKED" : ""; ?> value="<?php echo $rotator_id_safe; ?>"/> <label for="testimonial_rotator_id_checkbox_<?php echo $rotator_id_safe; ?>"><?php echo $rotator_title_safe; ?></label> &nbsp; &nbsp;
 		<?php } ?> 
 		</p>
 	<?php } ?>
@@ -47,6 +52,8 @@ function testimonial_rotator_metabox_select()
 	
 	<?php 
 	
+	wp_nonce_field( 'testimonial_rotator_save_meta', 'testimonial_rotator_nonce' );
+
 	wp_editor( $cite, 'testimonial-rotator-cite', array( 
 										'tinymce' 			=> array( 'theme_advanced_buttons1' => 'bold,italic,link,unlink'), 
 										'textarea_name' 	=> 'cite',
@@ -74,6 +81,12 @@ add_filter( 'teeny_mce_buttons', 'testimonial_rotator_mce_buttons', 10, 2 );
 function testimonial_rotator_save_testimonial_meta( $post_id, $post ) 
 {
 	global $post;  
+
+	if ( ! isset( $_POST['testimonial_rotator_nonce'] ) || ! wp_verify_nonce( $_POST['testimonial_rotator_nonce'], 'testimonial_rotator_save_meta' ) ) 
+	{
+		return;
+	}
+
 	if( isset( $_POST ) && isset( $post->ID ) && get_post_type( $post->ID ) == "testimonial" )  
     {  
 		// SAVE
@@ -81,7 +94,8 @@ function testimonial_rotator_save_testimonial_meta( $post_id, $post )
 		{
 			if( is_array($_POST['rotator_id']))
 			{
-				update_post_meta( $post_id, '_rotator_id', testimonial_rotator_make_piped_string($_POST['rotator_id']) );
+				$safe_ids = array_map( 'absint', $_POST['rotator_id'] );
+				update_post_meta( $post_id, '_rotator_id', testimonial_rotator_make_piped_string( $safe_ids ) );
 			}
 			else
 			{
@@ -102,7 +116,7 @@ function testimonial_rotator_save_testimonial_meta( $post_id, $post )
 		
 		if ( isset( $_POST['cite'] ) ) 			
 		{ 
-			update_post_meta( $post_id, '_cite', wp_kses($_POST['cite'], wp_kses_allowed_html()) ); 
+			update_post_meta( $post_id, '_cite', wp_kses_post( $_POST['cite'] ) ); 
 		}
 		
 	}

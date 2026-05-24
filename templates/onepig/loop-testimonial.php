@@ -30,8 +30,8 @@ if( $rating AND $show_stars )
 if( $show_title )
 {
 	echo "<{$title_heading} class=\"testimonial_rotator_slide_title\">";
-	if( $show_link ) echo "<a href=\"" . get_permalink() . "\">";
-	echo get_the_title();
+	if( $show_link ) echo "<a href=\"" . esc_html( get_permalink() ) . "\">";
+	echo esc_html( get_the_title() );
 	if( $show_link ) echo "</a>";
 	echo "</{$title_heading}>\n";
 }
@@ -49,7 +49,7 @@ if( $show_body )
 if( $cite AND $show_author )
 {
 	echo "<div class=\"testimonial_rotator_author_info cf-tr\">\n";
-	echo wpautop($cite);
+	echo wp_kses_post( wpautop($cite) );
 	echo "</div>\n";				
 }
 
@@ -61,16 +61,16 @@ if( $show_microdata )
 	if( !$itemreviewed ) $itemreviewed = get_bloginfo('name');
 	
 	echo "	<div class=\"testimonial_rotator_microdata\">\n";
-		if($itemreviewed) echo "\t<div class=\"item\"><div class=\"fn\">{$itemreviewed}</div></div>\n";
+		if($itemreviewed) echo "\t<div class=\"item\"><div class=\"fn\">" . esc_html( $itemreviewed ) . "</div></div>\n";
 		if($rating) echo "\t<div class=\"rating\">{$rating}</div>\n";
 
 		echo "	<div class=\"dtreviewed\"> " . get_the_date('c') . "</div>";
 		echo "	<div class=\"reviewer\"> ";
-			echo "	<div class=\"fn\"> " . wpautop($cite) . "</div>";
+			echo "	<div class=\"fn\"> " . wp_kses_post( wpautop($cite) ) . "</div>";
 			if ( has_post_thumbnail() ) { echo get_the_post_thumbnail( get_the_ID(), 'thumbnail', array('class' => 'photo' )); }
 		echo "	</div>";
 		echo "	<div class=\"summary\"> " . testimonial_rotator_excerpt(apply_filters('testimonial_rotator_microdata_summary_length', 300)) . "</div>";
-		echo "	<div class=\"permalink\"> " . get_permalink() . "</div>";
+		echo "	<div class=\"permalink\"> " . esc_url( get_permalink() ) . "</div>";
 	echo "	</div><!-- .testimonial_rotator_microdata -->\n";
 }
 
