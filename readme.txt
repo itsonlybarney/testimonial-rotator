@@ -71,6 +71,9 @@ Check out this [Help Guide](https://halgatewood.com/docs/plugins/testimonial-rot
 
 == Changelog ==
 
+= 3.0.4 - May 24th, 2026 = 
+* FIX: Sanitise code outputs (Recommended by Claude.ai)
+
 = 3.0.3 - June 15th, 2020 = 
 * FIX: Security fixes
 
